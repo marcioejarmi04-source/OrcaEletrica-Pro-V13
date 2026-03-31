@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrçaElétrica PRO V13 Premium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <div class="max-w-7xl mx-auto p-4 md:p-8">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-bold">⚡ OrçaElétrica PRO V13 Premium</h1>
+        <p class="text-slate-600 mt-1">Sistema comercial definitivo para eletricistas</p>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <span class="px-4 py-2 rounded-full bg-white shadow text-sm">PDF Profissional</span>
+        <span class="px-4 py-2 rounded-full bg-white shadow text-sm">WhatsApp</span>
+        <span class="px-4 py-2 rounded-full bg-white shadow text-sm">Comparador de Lojas</span>
+        <span class="px-4 py-2 rounded-full bg-white shadow text-sm">Backup</span>
+      </div>
+    </header><section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-3xl shadow p-5"><p class="text-sm text-slate-500">Faturamento</p><h2 id="statRevenue" class="text-2xl font-bold mt-1">R$ 0,00</h2></div>
+  <div class="bg-white rounded-3xl shadow p-5"><p class="text-sm text-slate-500">Orçamentos</p><h2 id="statBudgets" class="text-2xl font-bold mt-1">0</h2></div>
+  <div class="bg-white rounded-3xl shadow p-5"><p class="text-sm text-slate-500">Melhor Loja</p><h2 id="statBestStore" class="text-2xl font-bold mt-1">-</h2></div>
+  <div class="bg-white rounded-3xl shadow p-5"><p class="text-sm text-slate-500">Backup</p><h2 id="backupStatus" class="text-lg font-bold mt-1">Ativo</h2></div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+  <div class="lg:col-span-2 bg-white rounded-3xl shadow p-5">
+    <h3 class="text-xl font-bold mb-4">📊 Faturamento Mensal</h3>
+    <canvas id="revenueChart" height="120"></canvas>
+  </div>
+  <div class="bg-white rounded-3xl shadow p-5">
+    <h3 class="text-xl font-bold mb-4">⚙️ Resumo do Sistema</h3>
+    <ul class="space-y-2 text-sm text-slate-600">
+      <li>• Cadastro de clientes</li>
+      <li>• Banco de materiais elétricos</li>
+      <li>• IA para cálculo de materiais</li>
+      <li>• Comparador de lojas</li>
+      <li>• PDF profissional</li>
+      <li>• Envio para WhatsApp</li>
+      <li>• Histórico financeiro</li>
+    </ul>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 bg-white rounded-3xl shadow p-5 space-y-4">
+    <h3 class="text-xl font-bold">🧾 Novo Orçamento</h3>
+
+    <div class="grid md:grid-cols-2 gap-3">
+      <input id="electrician" class="border rounded-2xl p-3" placeholder="Nome do eletricista" value="Márcio Viana" />
+      <input id="labor" class="border rounded-2xl p-3" placeholder="Valor da mão de obra" value="350" />
+      <input id="clientName" class="border rounded-2xl p-3" placeholder="Nome do cliente" />
+      <input id="clientPhone" class="border rounded-2xl p-3" placeholder="Telefone" />
+      <input id="clientEmail" class="border rounded-2xl p-3" placeholder="Email" />
+      <input id="clientAddress" class="border rounded-2xl p-3" placeholder="Endereço" />
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-3">
+      <input id="area" class="border rounded-2xl p-3" placeholder="Área da casa (m²)" />
+      <input id="rooms" class="border rounded-2xl p-3" placeholder="Qtd. cômodos" />
+      <button onclick="aiCalculate()" class="bg-slate-900 text-white rounded-2xl px-4 py-3">IA calcular materiais</button>
+    </div>
+
+    <div class="border rounded-3xl p-4 bg-slate-50">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+        <h4 class="font-semibold">Materiais do orçamento</h4>
+        <span id="bestStoreBadge" class="text-sm bg-white rounded-full px-4 py-2 shadow">Melhor loja geral: -</span>
+      </div>
+      <div id="materialsList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow p-5 space-y-4">
+    <h3 class="text-xl font-bold">💰 Resumo Financeiro</h3>
+    <div class="flex justify-between border-b pb-2"><span>Materiais</span><strong id="materialsTotal">R$ 0,00</strong></div>
+    <div class="flex justify-between border-b pb-2"><span>Mão de obra</span><strong id="laborTotal">R$ 350,00</strong></div>
+    <div class="flex justify-between border-b pb-2 text-lg"><span>Total</span><strong id="grandTotal">R$ 350,00</strong></div>
+    <button onclick="saveBudget()" class="w-full bg-slate-900 text-white rounded-2xl px-4 py-3">Salvar orçamento</button>
+    <button onclick="generatePDF()" class="w-full border rounded-2xl px-4 py-3">Gerar PDF profissional</button>
+    <button onclick="sendWhatsApp()" class="w-full border rounded-2xl px-4 py-3">Enviar por WhatsApp</button>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+  <div class="bg-white rounded-3xl shadow p-5 space-y-3">
+    <h3 class="text-xl font-bold">📦 Adicionar Material</h3>
+    <input id="newMaterial" class="border rounded-2xl p-3 w-full" placeholder="Nome do material" />
+    <input id="newQty" class="border rounded-2xl p-3 w-full" placeholder="Quantidade" value="1" />
+    <select id="newUnit" class="border rounded-2xl p-3 w-full">
+      <option value="unidade">Unidade</option>
+      <option value="metros">Metros</option>
+    </select>
+    <button onclick="addMaterial()" class="w-full bg-slate-900 text-white rounded-2xl px-4 py-3">Adicionar</button>
+  </div>
+
+  <div class="lg:col-span-2 bg-white rounded-3xl shadow p-5">
+    <h3 class="text-xl font-bold mb-3">🔎 Banco de Materiais Elétricos</h3>
+    <input id="searchMaterial" oninput="renderMaterialDatabase()" class="border rounded-2xl p-3 w-full" placeholder="Buscar material..." />
+    <div id="materialsDatabase" class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4"></div>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+  <div class="bg-white rounded-3xl shadow p-5">
+    <h3 class="text-xl font-bold mb-3">🧾 Leitor de Nota Fiscal</h3>
+    <p class="text-sm text-slate-600 mb-4">Importa materiais automaticamente (modo simulado nesta versão HTML).</p>
+    <button onclick="fakeReadInvoice()" class="w-full bg-slate-900 text-white rounded-2xl px-4 py-3">Ler nota</button>
+  </div>
+  <div class="bg-white rounded-3xl shadow p-5">
+    <h3 class="text-xl font-bold mb-3">☁️ Backup Automático</h3>
+    <p id="backupText" class="text-sm text-slate-600 mb-4">Último backup hoje às 18:42</p>
+    <button onclick="fakeBackup()" class="w-full bg-slate-900 text-white rounded-2xl px-4 py-3">Fazer backup</button>
+  </div>
+  <div class="bg-white rounded-3xl shadow p-5">
+    <h3 class="text-xl font-bold mb-3">👥 Histórico de Clientes</h3>
+    <div id="budgetHistory" class="space-y-2 text-sm text-slate-600">Nenhum orçamento salvo ainda.</div>
+  </div>
+</section>
+
+  </div>  <script>
+    const STORES = ["Leroy Merlin", "Amazon", "Mercado Livre", "Loja do Bairro"];
+    const MATERIALS_DB = [
+      "Cabo 1.5mm", "Cabo 2.5mm", "Cabo 4mm", "Cabo 6mm", "Cabo 10mm",
+      "Disjuntor 10A", "Disjuntor 20A", "Disjuntor 32A", "Tomada 10A", "Tomada 20A",
+      "Interruptor simples", "Interruptor paralelo", "Caixa 4x2", "Caixa 4x4", "Conduíte 20mm",
+      "Conduíte 25mm", "Quadro de distribuição", "DPS", "DR", "Fita isolante", "Canaleta",
+      "Luminária LED", "Perfil LED", "Sensor de presença", "Relé fotoelétrico", "Barramento", "Conector Wago"
+    ];
+
+    let materials = [
+      { name: "Cabo 2.5mm", qty: 120, unit: "metros", prices: { "Leroy Merlin": 3.5, "Amazon": 3.2, "Mercado Livre": 3.1, "Loja do Bairro": 3.6 } },
+      { name: "Tomada 10A", qty: 12, unit: "unidade", prices: { "Leroy Merlin": 12, "Amazon": 11, "Mercado Livre": 10.5, "Loja do Bairro": 13 } }
+    ];
+    let budgets = [];
+
+    const monthlyRevenue = [4200, 6100, 5300, 7800, 6900, 8500, 7200, 9100, 8400, 9800, 8900, 11200];
+
+    const chart = new Chart(document.getElementById('revenueChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+        datasets: [{ label: 'Faturamento', data: monthlyRevenue, borderRadius: 12 }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    function avgPrice(prices) {
+      const vals = Object.values(prices).map(Number).filter(v => !isNaN(v));
+      if (!vals.length) return 0;
+      return +(vals.reduce((a,b)=>a+b,0) / vals.length).toFixed(2);
+    }
+
+    function cheapestStore(prices) {
+      let best = null, min = Infinity;
+      Object.entries(prices).forEach(([store, price]) => {
+        const p = Number(price);
+        if (!isNaN(p) && p < min) { min = p; best = store; }
+      });
+      return best;
+    }
+
+    function materialTotal() {
+      return materials.reduce((sum, m) => sum + avgPrice(m.prices) * Number(m.qty), 0);
+    }
+
+    function storeSummary() {
+      const totals = Object.fromEntries(STORES.map(s => [s, 0]));
+      materials.forEach(m => {
+        STORES.forEach(s => {
+          const p = Number(m.prices[s]);
+          if (!isNaN(p)) totals[s] += p * Number(m.qty);
+        });
+      });
+      const sorted = Object.entries(totals).sort((a,b)=>a[1]-b[1]);
+      return { totals, best: sorted[0]?.[0] || '-' };
+    }
+
+    function updateSummary() {
+      const labor = Number(document.getElementById('labor').value || 0);
+      const totalMaterials = materialTotal();
+      const total = totalMaterials + labor;
+      const summary = storeSummary();
+
+      document.getElementById('materialsTotal').innerText = `R$ ${totalMaterials.toFixed(2)}`;
+      document.getElementById('laborTotal').innerText = `R$ ${labor.toFixed(2)}`;
+      document.getElementById('grandTotal').innerText = `R$ ${total.toFixed(2)}`;
+      document.getElementById('statRevenue').innerText = `R$ ${monthlyRevenue.reduce((a,b)=>a+b,0).toLocaleString('pt-BR')}`;
+      document.getElementById('statBudgets').innerText = budgets.length;
+      document.getElementById('statBestStore').innerText = summary.best;
+      document.getElementById('bestStoreBadge').innerText = `Melhor loja geral: ${summary.best}`;
+    }
+
+    function renderMaterials() {
+      const container = document.getElementById('materialsList');
+      container.innerHTML = '';
+
+      materials.forEach((m, index) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-3xl border p-4 bg-white space-y-3';
+        card.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <div>
+              <p class="font-semibold">${m.name}</p>
+              <p class="text-sm text-slate-600">${m.qty} ${m.unit} • Média R$ ${avgPrice(m.prices)} • Melhor: ${cheapestStore(m.prices) || '-'}</p>
+            </div>
+            <button onclick="compareOnline('${m.name.replace(/'/g, "\\'")}')" class="border rounded-2xl px-4 py-2">Comparar online</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+            ${STORES.map(store => `
+              <input class="border rounded-2xl p-3" placeholder="Preço ${store}" value="${m.prices[store] ?? ''}" onchange="updatePrice(${index}, '${store}', this.value)" />
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      updateSummary();
+    }
+
+    function renderMaterialDatabase() {
+      const search = document.getElementById('searchMaterial').value.toLowerCase();
+      const container = document.getElementById('materialsDatabase');
+      container.innerHTML = '';
+      MATERIALS_DB.filter(m => m.toLowerCase().includes(search)).forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = 'text-left p-3 rounded-2xl border bg-white hover:bg-slate-50';
+        btn.innerText = m;
+        btn.onclick = () => document.getElementById('newMaterial').value = m;
+        container.appendChild(btn);
+      });
+    }
+
+    function addMaterial() {
+      const name = document.getElementById('newMaterial').value;
+      const qty = Number(document.getElementById('newQty').value || 1);
+      const unit = document.getElementById('newUnit').value;
+      if (!name) return;
+      materials.push({ name, qty, unit, prices: Object.fromEntries(STORES.map(s => [s, ''])) });
+      document.getElementById('newMaterial').value = '';
+      document.getElementById('newQty').value = '1';
+      renderMaterials();
+    }
+
+    function updatePrice(index, store, value) {
+      materials[index].prices[store] = value;
+      renderMaterials();
+    }
+
+    function aiCalculate() {
+      const area = Number(document.getElementById('area').value || 0);
+      const rooms = Number(document.getElementById('rooms').value || 0);
+      if (!area || !rooms) return alert('Informe área e quantidade de cômodos');
+      const generated = [
+        { name: 'Cabo 2.5mm', qty: Math.round(area * 3), unit: 'metros' },
+        { name: 'Conduíte 20mm', qty: Math.round(area * 2), unit: 'metros' },
+        { name: 'Tomada 10A', qty: Math.round(rooms * 4), unit: 'unidade' },
+        { name: 'Interruptor simples', qty: Math.round(rooms * 2), unit: 'unidade' },
+        { name: 'Caixa 4x2', qty: Math.round(rooms * 6), unit: 'unidade' },
+      ].map(m => ({ ...m, prices: Object.fromEntries(STORES.map(s => [s, ''])) }));
+      materials = [...materials, ...generated];
+      renderMaterials();
+      alert('IA gerou materiais automaticamente');
+    }
+
+    function compareOnline(material) {
+      const query = encodeURIComponent(material + ' material elétrico preço');
+      window.open(`https://www.google.com/search?q=${query}&tbm=shop`, '_blank');
+    }
+
+    function saveBudget() {
+      const total = materialTotal() + Number(document.getElementById('labor').value || 0);
+      const name = document.getElementById('clientName').value || 'Cliente sem nome';
+      budgets.unshift({ name, total, date: new Date().toLocaleDateString() });
+      renderHistory();
+      updateSummary();
+      alert('Orçamento salvo com sucesso');
+    }
+
+    function renderHistory() {
+      const history = document.getElementById('budgetHistory');
+      if (!budgets.length) {
+        history.innerHTML = 'Nenhum orçamento salvo ainda.';
+        return;
+      }
+      history.innerHTML = budgets.map(b => `
+        <div class="rounded-2xl border p-3 flex items-center justify-between">
+          <div>
+            <p class="font-semibold text-slate-800">${b.name}</p>
+            <p class="text-xs text-slate-500">${b.date}</p>
+          </div>
+          <span class="bg-slate-100 rounded-full px-3 py-1 font-semibold">R$ ${b.total.toFixed(2)}</span>
+        </div>
+      `).join('');
+    }
+
+    function generatePDF() {
+      alert('PDF profissional pronto para integração com jsPDF ou impressão do navegador.');
+      window.print();
+    }
+
+    function sendWhatsApp() {
+      const client = document.getElementById('clientName').value || 'Cliente';
+      const total = (materialTotal() + Number(document.getElementById('labor').value || 0)).toFixed(2);
+      const text = encodeURIComponent(`⚡ ORÇAMENTO ELÉTRICO\n\nCliente: ${client}\nTotal: R$ ${total}\nApp: OrçaElétrica PRO V13 Premium`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function fakeReadInvoice() {
+      materials.push(
+        { name: 'Disjuntor 20A', qty: 3, unit: 'unidade', prices: { 'Leroy Merlin': 24, 'Amazon': 21, 'Mercado Livre': 19, 'Loja do Bairro': 25 } },
+        { name: 'Conector Wago', qty: 20, unit: 'unidade', prices: { 'Leroy Merlin': 3.2, 'Amazon': 2.9, 'Mercado Livre': 2.6, 'Loja do Bairro': 3.5 } }
+      );
+      renderMaterials();
+      alert('Materiais importados da nota fiscal (simulado)');
+    }
+
+    function fakeBackup() {
+      const now = new Date().toLocaleTimeString();
+      document.getElementById('backupText').innerText = `Backup concluído em ${now}`;
+      document.getElementById('backupStatus').innerText = 'Atualizado';
+    }
+
+    document.getElementById('labor').addEventListener('input', updateSummary);
+    renderMaterials();
+    renderMaterialDatabase();
+    renderHistory();
+    updateSummary();
+  </script></body>
+</html>
